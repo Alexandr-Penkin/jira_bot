@@ -1,0 +1,50 @@
+x-internal: &internal
+  ports: !reset []
+
+services:
+  bot:
+    <<: *internal
+    networks: [default, mongo_net, caddy_net]
+
+  webhook-svc:
+    <<: *internal
+    networks: [default, mongo_net, caddy_net]
+
+  identity-svc: *internal
+  preferences-svc: *internal
+  subscription-svc: *internal
+  scheduler-svc: *internal
+  telegram-svc: *internal
+  nats: *internal
+  redis: *internal
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    networks: [mongo_net]
+    volumes: [mongo_data:/data/db]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN to your hostname}
+    networks: [caddy_net]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+networks:
+  mongo_net:
+    external: false
+    name: ${COMPOSE_PROJECT_NAME}_mongo
+  caddy_net: {}
+
+volumes:
+  mongo_data:
+  caddy_data:
+  caddy_config:
