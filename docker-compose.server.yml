@@ -19,13 +19,21 @@ services:
   redis: *internal
 
   mongo:
-    image: mongo:7
+    build:
+      context: ./deploy
+      dockerfile_inline: |
+        FROM mongo:7
+        RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
     restart: unless-stopped
     networks: [mongo_net]
     volumes: [mongo_data:/data/db]
 
   caddy:
-    image: caddy:2
+    build:
+      context: ./deploy
+      dockerfile_inline: |
+        FROM caddy:2
+        RUN apk upgrade --no-cache
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN:?Set DOMAIN to your hostname}

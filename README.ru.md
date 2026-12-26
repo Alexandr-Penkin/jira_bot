@@ -54,7 +54,7 @@ Telegram-бот для интеграции с Jira Cloud. Авторизаци�
 
 ### Требования
 
-- Go 1.25+
+- Go 1.27.5+
 - MongoDB 7+
 - Токен Telegram-бота ([@BotFather](https://t.me/BotFather))
 - OAuth 2.0 приложение Jira Cloud ([developer.atlassian.com](https://developer.atlassian.com/console/myapps/))
@@ -191,6 +191,12 @@ make docker-up          # Запуск контейнеров
 make docker-down        # Остановка контейнеров
 make docker-logs        # Логи бота в реальном времени
 ```
+
+Для обновления исправлений безопасности в образах выполните `docker compose build --pull --no-cache`,
+затем `docker compose up -d`. Используйте те же Compose-файлы, что и при развёртывании.
+
+Перед обновлением существующего NATS 2.10 создайте резервную копию тома `nats_data`
+и следуйте руководствам NATS по последовательному обновлению (2.11, 2.12, 2.14, 2.15).
 
 ## Настройка Jira-приложения
 

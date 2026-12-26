@@ -1,6 +1,6 @@
-FROM alpine:3.21
+FROM alpine:3.25
 
-RUN apk add --no-cache ca-certificates tzdata
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata
 
 COPY bot /bot
 

@@ -209,7 +209,11 @@ services:
   # Shared Redis for distributed notifydedup across notifying services
   # (bot calendar poller, subscription-svc, webhook-svc).
   redis:
-    image: redis:7-alpine
+    build:
+      context: ./deploy
+      dockerfile_inline: |
+        FROM redis:7-alpine
+        RUN apk upgrade --no-cache
     restart: unless-stopped
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     # Redis is reachable only from the internal Docker network.
@@ -226,7 +230,11 @@ services:
       start_period: 5s
 
   nats:
-    image: nats:2.10-alpine
+    build:
+      context: ./deploy
+      dockerfile_inline: |
+        FROM nats:2.15.4-alpine
+        RUN apk upgrade --no-cache
     restart: unless-stopped
     command:
       - "-js"
