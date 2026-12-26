@@ -77,7 +77,7 @@ cp .env.example .env
 make docker-build
 ```
 
-This starts the bot and MongoDB 7 via Docker Compose.
+This starts the application services, NATS and Redis. MongoDB runs on the external `apenkinpro_internal` network. The server Compose overlay also connects the bot and webhook service to the external `caddy_net` network.
 
 ## Configuration
 

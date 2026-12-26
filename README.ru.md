@@ -77,7 +77,7 @@ cp .env.example .env
 make docker-build
 ```
 
-Запускает бота и MongoDB 7 через Docker Compose.
+Запускает сервисы приложения, NATS и Redis. MongoDB работает во внешней сети `apenkinpro_internal`. Серверный Compose-файл также подключает бот и webhook-сервис к внешней сети `caddy_net`.
 
 ## Конфигурация
 

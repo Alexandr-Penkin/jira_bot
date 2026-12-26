@@ -18,35 +18,9 @@ services:
   nats: *internal
   redis: *internal
 
-  mongo:
-    build:
-      context: ./deploy/mongo
-    restart: unless-stopped
-    networks: [mongo_net]
-    volumes: [mongo_data:/data/db]
-
-  caddy:
-    build:
-      context: ./deploy/caddy
-    restart: unless-stopped
-    environment:
-      DOMAIN: ${DOMAIN:?Set DOMAIN to your hostname}
-    networks: [caddy_net]
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-
 networks:
   mongo_net:
-    external: false
-    name: ${COMPOSE_PROJECT_NAME}_mongo
-  caddy_net: {}
-
-volumes:
-  mongo_data:
-  caddy_data:
-  caddy_config:
+    external: true
+    name: apenkinpro_internal
+  caddy_net:
+    external: true
