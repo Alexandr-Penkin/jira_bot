@@ -2,14 +2,15 @@
 # boots every service (bot, identity-svc, preferences-svc, subscription-svc,
 # scheduler-svc, webhook-svc, telegram-svc + nats/redis). There is no
 # monolith mode and no compose profiles.
-COMPOSE := docker compose
+COMPOSE := docker compose --parallel 1
+COMPOSE_SERVER := $(COMPOSE) -f docker-compose.yml -f docker-compose.server.yml
 # docker-compose.prod.yml is a thin overlay that redeclares the two
 # publicly-exposed services (bot, webhook-svc) with the caddy_net alias for
 # the Caddy reverse proxy; every other service stays internal on the base
 # project network. Both files target the same Compose project (= directory
 # name) so containers share one fleet — rebuilding the full set takes two
 # invocations: $(COMPOSE) for the base, then $(COMPOSE_PROD) for the overlay.
-COMPOSE_PROD := docker compose -f docker-compose.prod.yml
+COMPOSE_PROD := $(COMPOSE) -f docker-compose.prod.yml
 
 .PHONY: run build \
         docker-up docker-down docker-build docker-logs \
@@ -26,16 +27,16 @@ build:
 	go build -o bin/sleepjirabot ./cmd/bot
 
 docker-up:
-	docker compose up -d
+	$(COMPOSE) up -d
 
 docker-down:
-	docker compose down
+	$(COMPOSE) down
 
 docker-build:
-	docker compose up -d --build
+	$(COMPOSE) up -d --build
 
 docker-logs:
-	docker compose logs -f bot
+	$(COMPOSE) logs -f bot
 
 prod-up:
 	$(COMPOSE_PROD) up -d
@@ -52,13 +53,13 @@ prod-logs:
 # ── Restart targets ────────────────────────────────────────────────────────
 # `restart` restarts the whole fleet; `restart-all` is kept as an alias.
 restart:
-	docker compose restart
+	$(COMPOSE) restart
 
 restart-all:
 	$(COMPOSE) restart
 
 restart-bot:
-	docker compose restart bot
+	$(COMPOSE) restart bot
 
 restart-webhook-svc:
 	$(COMPOSE) restart webhook-svc
@@ -82,13 +83,13 @@ restart-redis:
 	$(COMPOSE) restart redis
 
 restart-nats:
-	docker compose restart nats
+	$(COMPOSE) restart nats
 
 # ── Release targets ────────────────────────────────────────────────────────
 # `release` rebuilds + starts the full fleet; `release-all` is kept as an
 # alias.
 release:
-	docker compose up -d --build
+	$(COMPOSE) up -d --build
 
 release-all:
 	$(COMPOSE) up -d --build
@@ -108,10 +109,9 @@ prod-release:
 	$(COMPOSE) up -d --build
 	$(COMPOSE_PROD) up -d --build bot
 
-# `deploy` is the one-shot server-side redeploy: pull latest code,
-# rebuild every service, then print fleet status.
+# Build sequentially before replacing any running containers.
 deploy:
 	git pull --ff-only
-	$(COMPOSE) up -d --build --remove-orphans
-	$(COMPOSE_PROD) up -d --build bot
-	docker ps --format 'table {{.Names}}\t{{.Status}}'
+	$(COMPOSE_SERVER) build --pull
+	$(COMPOSE_SERVER) up -d --no-build
+	$(COMPOSE_SERVER) ps

@@ -192,8 +192,9 @@ make docker-down        # Stop containers
 make docker-logs        # Stream bot logs
 ```
 
-To refresh security updates in container images, run `docker compose build --pull --no-cache`
-followed by `docker compose up -d`. Use the same Compose files as the deployment.
+On the server, `make deploy` pulls the code, builds the fleet sequentially with the build cache,
+and updates the containers. For a full security rebuild, run `docker compose --parallel 1 build --pull --no-cache`
+followed by `docker compose up -d --no-build`, using the same Compose files as the deployment.
 
 Before upgrading an existing NATS 2.10 deployment, back up the `nats_data` volume
 and follow the successive NATS upgrade guides (2.11, 2.12, 2.14, 2.15).
