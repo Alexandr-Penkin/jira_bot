@@ -44,8 +44,6 @@ services:
       MONGO_URI: mongodb://mongo:27017
       NATS_URL: nats://nats:4222
       INTERNAL_ADDR: ":9080"
-    ports:
-      - "9080:9080"
     depends_on:
       nats:
         condition: service_healthy
@@ -71,8 +69,6 @@ services:
       MONGO_URI: mongodb://mongo:27017
       NATS_URL: nats://nats:4222
       PREFERENCES_SVC_ADDR: ":9082"
-    ports:
-      - "9082:9082"
     depends_on:
       nats:
         condition: service_healthy
@@ -132,8 +128,6 @@ services:
       IDENTITY_SVC_URL: http://identity-svc:9080
       DEDUP_REDIS_URL: redis://redis:6379/0
       SUBSCRIPTION_SVC_ADDR: ":8082"
-    ports:
-      - "8082:8082"
     depends_on:
       nats:
         condition: service_healthy
@@ -162,8 +156,6 @@ services:
       NATS_URL: nats://nats:4222
       IDENTITY_SVC_URL: http://identity-svc:9080
       SCHEDULER_SVC_ADDR: ":8083"
-    ports:
-      - "8083:8083"
     depends_on:
       nats:
         condition: service_healthy
@@ -195,8 +187,6 @@ services:
       PREFERENCES_SVC_URL: http://preferences-svc:9082
       WEBHOOK_SVC_URL: http://webhook-svc:8081
       TELEGRAM_SVC_ADDR: ":8084"
-    ports:
-      - "8084:8084"
     depends_on:
       nats:
         condition: service_healthy
@@ -244,9 +234,6 @@ services:
       - "/data"
       - "-m"
       - "8222"
-    ports:
-      - "4222:4222"
-      - "8222:8222"
     volumes:
       - nats_data:/data
     healthcheck:
