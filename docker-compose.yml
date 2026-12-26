@@ -222,8 +222,12 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     command: ["redis-server", "--save", "", "--appendonly", "no"]
-    ports:
-      - "6379:6379"
+    # Redis is reachable only from the internal Docker network.
+    # Deduplication keys are ephemeral; no persistent /data volume is required.
+    tmpfs:
+      - /data:rw,noexec,nosuid,nodev
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
